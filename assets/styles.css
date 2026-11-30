@@ -945,6 +945,20 @@ main { min-height: 60vh; }
   margin-top: 0;
 }
 
+.right-for-you-copy {
+  text-align: left;
+}
+
+.waiver-next-step:not(:target) {
+  display: none;
+}
+
+.music-player {
+  display: block;
+  border: 0;
+  border-radius: var(--radius);
+}
+
 @media (max-width: 900px) {
   .card-grid { grid-template-columns: 1fr; }
 }

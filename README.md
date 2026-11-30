@@ -34,6 +34,23 @@ Google Form. If the Google Form is replaced, update the form `action` and the
 
 ## Customer subscriptions (Stripe sandbox)
 
+**Price sync paused during the move to live Stripe.** GitHub Actions ignores
+`.github/workflows/stripe-sandbox.yml.disabled`. The sandbox setup below is
+retained for reference. Before restoring automation, update the sandbox-only API
+and URL checks, configure a separate live credential, and verify the live catalog,
+checkout links, customer portal, and waiver flow in a manual run. Restore the
+automatic triggers after that verification.
+
+### Post-checkout waiver
+
+Use a Cloudflare Worker to verify Stripe webhook signatures and call the Gmail API authorized by `coachrj.training@gmail.com` with the `gmail.send` scope. Store the Stripe webhook secret and Google OAuth credentials in Cloudflare secrets. Test in the Stripe sandbox before enabling the checkout acknowledgment. Filter to Coach RJ website Checkout Sessions using `metadata.website = coach-rj-website`. Use the Checkout Session ID to track delivery and suppress duplicates when `checkout.session.completed` reports a paid session or when `checkout.session.async_payment_succeeded` arrives for a delayed payment. Use the checkout customer email, attach the approved blank waiver, include the session ID as a purchase reference, and set Reply-To to `coachrj.training@gmail.com`. Skip subscription renewal events.
+
+Use the subject **Action required before training — sign your Coach RJ waiver**. Ask the adult participant or the minor participant's parent or legal guardian to sign the applicable section and reply with the PDF attached. For team purchases, ask the buyer to return the applicable signed form for each participant. RJ matches replies to the purchase and saves the PDFs to a restricted Drive folder before starting training.
+
+Return signed forms within one month of initial payment. For unresolved purchases at the deadline, RJ checks the inbox, stops future subscription billing in Stripe, refunds the initial payment, and archives any TeamBuildr calendar created for the purchase. Check the first renewal date while tracking pending forms so an unresolved subscription can be stopped before it renews.
+
+After testing email delivery, configure the public Terms of Service URL in Stripe and set the GitHub Actions repository variable `WAIVER_TERMS_URL` to that same HTTPS URL. Run **Configure Stripe sandbox** and test an entire checkout, including the checkbox, confirmation page, email delivery, and reply. To remove the acknowledgment, clear the repository variable and remove the checkbox and custom text on existing managed links in Stripe.
+
 The `/services/` page links to each service's description, where customers can
 subscribe to that service through Stripe Payment Links. Prices on the Services
 page and checkout options on each detail page come from the same synced catalog.

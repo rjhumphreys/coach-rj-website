@@ -35,6 +35,7 @@ jobs:
         env:
           STRIPE_SANDBOX_SECRET_KEY: ${{ secrets.STRIPE_SANDBOX_SECRET_KEY }}
           SITE_URL: ${{ vars.SITE_URL || 'https://coach-rj.com' }}
+          WAIVER_TERMS_URL: ${{ vars.WAIVER_TERMS_URL }}
       - run: npm run build
       - name: Publish public links for the existing Cloudflare Git deployment
         run: |

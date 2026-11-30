@@ -77,6 +77,18 @@ test('accepts a local return origin and rejects missing or unsafe origins before
   }
 });
 
+test('adds the waiver acknowledgment to both new and existing payment links', async () => {
+  for (const existing of [false, true]) {
+    const mock = stripeMock({ existing });
+    await syncStripe({ ...credentials, ...mock, waiverTermsUrl: 'https://coach.example/terms/' });
+    const path = existing ? 'payment_links/plink_test' : 'payment_links';
+    const { body } = mock.calls.find(call => call.path === path && call.method === 'POST');
+    assert.equal(body.get('consent_collection[terms_of_service]'), 'required');
+    assert.match(body.get('custom_text[terms_of_service_acceptance][message]'), /email a blank Liability Waiver/);
+    assert.equal(body.get('after_completion[redirect][url]'), 'https://coach.example/portal/thanks/#waiver');
+  }
+});
+
 test('rejects live credentials before contacting Stripe', async () => {
   await assert.rejects(syncStripe({ secretKey: 'sk_live_fake' }), /sandbox secret key/);
 });

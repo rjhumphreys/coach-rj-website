@@ -18,7 +18,7 @@ export function serviceForProduct(product) {
 }
 
 // Only this setup script, run locally or in GitHub Actions, sees the Stripe secret.
-export async function syncStripe({ secretKey, siteUrl, fetchImpl = fetch }) {
+export async function syncStripe({ secretKey, siteUrl, waiverTermsUrl, fetchImpl = fetch }) {
   if (!/^sk_test_/.test(secretKey || '')) throw new Error('STRIPE_SANDBOX_SECRET_KEY must be a sandbox secret key.');
   let origin;
   try {
@@ -29,8 +29,17 @@ export async function syncStripe({ secretKey, siteUrl, fetchImpl = fetch }) {
   } catch { throw new Error('SITE_URL must be the HTTPS website origin, or an HTTP localhost origin for testing.'); }
   const completion = {
     'after_completion[type]': 'redirect',
-    'after_completion[redirect][url]': `${origin}/portal/thanks/`,
+    'after_completion[redirect][url]': `${origin}/portal/thanks/${waiverTermsUrl ? '#waiver' : ''}`,
   };
+  if (waiverTermsUrl) {
+    const terms = URL.canParse(waiverTermsUrl) ? new URL(waiverTermsUrl) : null;
+    if (!terms || terms.protocol !== 'https:' || terms.username || terms.password || /[\s()]/.test(terms.href)) {
+      throw new Error('WAIVER_TERMS_URL must be a public HTTPS terms URL.');
+    }
+    completion['consent_collection[terms_of_service]'] = 'required';
+    completion['custom_text[terms_of_service_acceptance][message]'] =
+      `I agree to the [Terms of Service](${terms.href}) and understand that Coach RJ Training LLC will email a blank Liability Waiver after successful payment. Before training can begin, the adult participant must sign and return the waiver, or a parent or legal guardian must sign and return the consent section for a participant under 18.`;
+  }
 
   async function api(path, params, method = 'GET') {
     const form = new URLSearchParams(params);
@@ -125,7 +134,11 @@ export function isStripeUrl(value, host, prefix) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const config = await syncStripe({ secretKey: process.env.STRIPE_SANDBOX_SECRET_KEY, siteUrl: process.env.SITE_URL || 'https://coach-rj.com' });
+    const config = await syncStripe({
+      secretKey: process.env.STRIPE_SANDBOX_SECRET_KEY,
+      siteUrl: process.env.SITE_URL || 'https://coach-rj.com',
+      waiverTermsUrl: process.env.WAIVER_TERMS_URL,
+    });
     await writeFile('assets/stripe-config.json', `${JSON.stringify(config, null, 2)}\n`);
     console.log('Updated public sandbox subscription links.');
   } catch (error) {
