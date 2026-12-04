@@ -30,6 +30,26 @@
   </header>
 
   <main>
+    <section class="hero-fullwidth">
+      <div class="hero-carousel">
+        <!-- First image (active by default) - Mountain training -->
+        <img srcset="/assets/images/Presi-Sunrise.JPG 1920w" sizes="100vw" src="/assets/images/Austria Skyline.JPG" alt="Mountain training environment" class="hero-bg active" loading="eager">
+        <!-- Second image - Climbing training -->
+        <img srcset="/assets/images/Climbing-Russell.HEIC 1920w" sizes="100vw" src="/assets/images/hero-banner.coach.jpg" alt="Climbing training session" class="hero-bg" loading="lazy">
+        <!-- Third image - Team building -->
+        <img srcset="/assets/images/Gym-Aura.JPG 1920w" sizes="100vw" src="/assets/images/Austria Traverse Skyline.JPG" alt="Team training at gym" class="hero-bg" loading="lazy">
+        <!-- Fourth image - Ski training -->
+        <img srcset="/assets/images/Skier-Tucks.jpg 1920w" sizes="100vw" src="/assets/images/hero-banner.coach.jpg" alt="Ski training session" class="hero-bg" loading="lazy">
+      </div>
+      <div class="hero-overlay">
+        <div class="hero-content">
+          <h1>Teams and Organizations</h1>
+          <p class="subtitle hero-subtitle-strong">Programming, testing and coach education for teams and organizations.</p>
+        </div>
+      </div>
+    </section>
+    
+  <main>
     <article class="page">
       <header class="page-header">
         <div class="eyebrow"><a href="/services/">Coaching Services</a></div>
@@ -78,7 +98,6 @@
 
         <div class="callout">
           <h2>Ready to Reach Your Peak?</h2>
-          <p>Every option begins with a free 60 minute consultation. Complete the questionnaire so we can make the first conversation productive.</p>
           <p><a class="button" href="/questionnaire/">Complete the Questionnaire →</a></p>
           <p><a href="/services/">← Back to all services</a></p>
         </div>
@@ -86,6 +105,17 @@
     </article>
   </main>
 
+              <!-- Subscription Management Section -->
+  <div class="subscription-section">
+    <div class="wrap">
+      <div id="manage-subscription" class="subscription-toolbar">
+        <p>Already subscribed?</p>
+        <a id="portal-login" class="button" href="/portal/thanks/">Manage Subscription →</a>
+        <p id="portal-status" role="status" aria-live="polite">Loading customer login…</p>
+        <noscript><p>Enable JavaScript to manage billing, or <a href="/contact/">contact RJ</a>.</p></noscript>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <div class="wrap footer-wrap">
@@ -99,5 +129,20 @@
   </footer>
   <script src="/assets/navigation.js"></script>
   <script src="/assets/portal.js"></script>
+  <script>
+    // Simple carousel: rotate .hero-bg.active every 3 seconds with fade transition
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.hero-bg'));
+      if (!slides.length) return;
+      let i = slides.findIndex(s => s.classList.contains('active'));
+      if (i < 0) i = 0, slides[0].classList.add('active');
+
+      setInterval(() => {
+        slides[i].classList.remove('active');
+        i = (i + 1) % slides.length;
+        slides[i].classList.add('active');
+      }, 3000);
+    })();
+  </script>
 </body>
 </html>
